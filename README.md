@@ -278,7 +278,9 @@ Everyone has a **My lists** page.
   books (*Settings → Notifications → New book*).
 - **Hardcover**: paste your API token from
   [hardcover.app/account/api](https://hardcover.app/account/api). Spokarr reads your “Want to Read” list
-  every 6 hours. The token is stored in `data/users.json` and only used to read that list.
+  every 6 hours. The token is stored in `data/users.json` and only used to read that list. The key needs
+  the scopes `read:me:content`, `read:library` and `read:catalog:data`: without `read:library` Hardcover
+  sends an empty list (“Connected – 0 books”, no error), without `read:me:content` it refuses the key.
 - **Goodreads** ended its shelf RSS feeds in November 2026. Export your library instead (*My Books → Import
   and export → Export library*) and import the CSV on *My lists*. Only the “to-read” shelf is used; the
   file is read in your browser and only title, author and ISBN are sent to Spokarr.
