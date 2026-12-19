@@ -107,6 +107,8 @@ function settingsFromEnv() {
       url: trimUrl(env.SAB_URL),
       apiKey: env.SAB_API_KEY || '',
       category: env.SAB_CATEGORY || 'spokarr',
+      // 'url': SABnzbd fetches the NZB itself; 'file': Spokarr fetches it and uploads it (src/nzbfile.mjs)
+      nzbSend: env.SAB_NZB_SEND === 'file' ? 'file' : 'url',
       pathFrom: '', pathTo: '',
     },
     nzbget: {
@@ -115,6 +117,8 @@ function settingsFromEnv() {
       username: env.NZBGET_USERNAME || '',
       password: env.NZBGET_PASSWORD || '',
       category: env.NZBGET_CATEGORY || 'spokarr',
+      // 'url': NZBGet fetches the NZB itself; 'file': Spokarr fetches it and sends its content (src/nzbfile.mjs)
+      nzbSend: env.NZBGET_NZB_SEND === 'file' ? 'file' : 'url',
       pathFrom: '', pathTo: '',
     },
     qbit: {

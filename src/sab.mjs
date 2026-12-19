@@ -1,16 +1,18 @@
 // SABnzbd download client (usenet)
+import { fetchNzb } from './nzbfile.mjs';
 import { state } from './store.mjs';
 import { cleanTitle, safeName, trimUrl, UserError } from './util.mjs';
 
 export const sabEnabled = (conf = state.settings.sab) => conf.enabled !== false && !!(conf.url && conf.apiKey);
 
-export async function sab(params, conf = state.settings.sab) {
+/** A call to SABnzbd's API; `body` (FormData) makes it a POST, as an uploaded NZB needs */
+export async function sab(params, conf = state.settings.sab, body = null) {
   if (!conf.url || !conf.apiKey) throw new UserError('sab_not_configured');
   // relative 'api' keeps a URL base such as http://host/sabnzbd
   const u = new URL('api', trimUrl(conf.url) + '/');
   for (const [k, v] of Object.entries({ ...params, apikey: conf.apiKey, output: 'json' })) u.searchParams.set(k, v);
   let r;
-  try { r = await fetch(u, { signal: AbortSignal.timeout(15000) }); } catch { throw new UserError('sab_unreachable', { url: conf.url }); }
+  try { r = await fetch(u, body ? { method: 'POST', body, signal: AbortSignal.timeout(30000) } : { signal: AbortSignal.timeout(15000) }); } catch { throw new UserError('sab_unreachable', { url: conf.url }); }
   // SABnzbd 4.x refuses a wrong key and a failed hostname check with HTTP 403 and plain text, not JSON:
   // both were reported as "not reachable", which sent people to check the network (#255)
   if (r.status === 401 || r.status === 403) {
@@ -34,7 +36,16 @@ export async function testSab(conf) {
 export async function sendToSab(book, rel) {
   const conf = state.settings.sab;
   const name = safeName(`${book.authors[0] || 'Unknown'} - ${cleanTitle(book.title)}`);
-  const d = await sab({ mode: 'addurl', name: rel.link, cat: conf.category, nzbname: name });
+  let d;
+  if (conf.nzbSend === 'file') {
+    // "send the NZB file": Spokarr fetches it and uploads it, for a SABnzbd that cannot reach the indexer
+    // itself (behind a VPN container, see nzbfile.mjs)
+    const form = new FormData();
+    form.append('name', new Blob([await fetchNzb(rel)], { type: 'application/x-nzb' }), `${name}.nzb`);
+    d = await sab({ mode: 'addfile', cat: conf.category, nzbname: name }, undefined, form);
+  } else {
+    d = await sab({ mode: 'addurl', name: rel.link, cat: conf.category, nzbname: name });
+  }
   if (!d.status || !d.nzo_ids?.length) throw new UserError('sab_rejected');
   return d.nzo_ids[0];
 }
