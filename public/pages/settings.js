@@ -308,6 +308,11 @@ const pathFields = (c) => `
       ${field(t('settings.pathTo'), text('pathTo', c.pathTo, 'placeholder="/media/downloads"'))}
     </div>
   </details>`;
+// SABnzbd / NZBGet: the client fetches the NZB from its link (default), or Spokarr fetches it and sends the file
+const nzbSendField = (c) => field(t('settings.nzbSend'), `<select name="nzbSend">
+    <option value="url" ${c.nzbSend !== 'file' ? 'selected' : ''}>${esc(t('settings.nzbSendUrl'))}</option>
+    <option value="file" ${c.nzbSend === 'file' ? 'selected' : ''}>${esc(t('settings.nzbSendFile'))}</option>
+  </select>`, t('settings.nzbSendHint'));
 // Chaptarr: picked folder and profiles; the lists come from the connection test
 let chaptarrInfo = null;
 const chOptions = (list, current, label) => {
@@ -343,12 +348,14 @@ function downloads() {
         ${field(t('settings.apiKey'), keyInput('apiKey', s.hasApiKey), t('settings.sabKeyHint'))}
       </div>
       ${field(t('settings.sabCategory'), text('category', s.category, 'placeholder="spokarr"'), t('settings.sabCategoryHint'))}
+      ${nzbSendField(s)}
       ${pathFields(s)}${testFoot()}`)}
     ${svcCard('data-client="nzbget"', 'nzbget', 'NZBGet', 'Usenet', n.enabled === true, `
       <p class="muted client-hint">${esc(t('settings.nzbgetHint'))}</p>
       ${field(t('settings.nzbgetUrl'), text('url', n.url, 'type="url" placeholder="http://nzbget:6789"'))}
       ${loginFields(n)}
       ${field(t('settings.sabCategory'), text('category', n.category, 'placeholder="spokarr"'), t('settings.nzbgetCategoryHint'))}
+      ${nzbSendField(n)}
       ${pathFields(n)}${testFoot()}`)}
     ${svcCard('data-client="qbit"', 'qbittorrent', 'qBittorrent', 'Torrent', q.enabled === true, `
       ${field(t('settings.qbitUrl'), text('url', q.url, 'type="url" placeholder="http://qbittorrent:8080"'), t('settings.qbitUrlHint'))}

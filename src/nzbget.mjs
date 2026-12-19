@@ -1,4 +1,5 @@
 // NZBGet download client (usenet), JSON-RPC API
+import { fetchNzb } from './nzbfile.mjs';
 import { state } from './store.mjs';
 import { cleanTitle, safeName, trimUrl, UserError } from './util.mjs';
 
@@ -35,8 +36,11 @@ export async function testNzbget(conf) {
 export async function sendToNzbget(book, rel) {
   const conf = state.settings.nzbget;
   const name = safeName(`${book.authors[0] || 'Unknown'} - ${cleanTitle(book.title)}`);
-  // NZBFilename, NZBContent (an URL is fetched by NZBGet), Category, Priority, AddToTop, AddPaused, DupeKey, DupeScore, DupeMode, PPParameters
-  const id = await nzbget('append', [`${name}.nzb`, rel.link, conf.category || '', 0, false, false, '', 0, 'FORCE', []]);
+  // NZBContent is the URL (NZBGet fetches it) or, with "send the NZB file", its content in base64: an NZBGet
+  // behind a VPN container cannot reach Prowlarr or the indexer on the LAN and hangs on the URL (nzbfile.mjs)
+  const content = conf.nzbSend === 'file' ? (await fetchNzb(rel)).toString('base64') : rel.link;
+  // NZBFilename, NZBContent, Category, Priority, AddToTop, AddPaused, DupeKey, DupeScore, DupeMode, PPParameters
+  const id = await nzbget('append', [`${name}.nzb`, content, conf.category || '', 0, false, false, '', 0, 'FORCE', []]);
   if (!(Number(id) > 0)) throw new UserError('nzbget_rejected');
   return String(id);
 }

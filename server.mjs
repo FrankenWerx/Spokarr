@@ -132,6 +132,8 @@ function applySettings(body) {
     };
   }
   const str = (v, old) => (v !== undefined ? String(v).trim() : old);
+  // how the NZB reaches SABnzbd / NZBGet: 'url' (the client fetches it, the default) or 'file'
+  const nzbSend = (v, old) => (v === undefined ? (old === 'file' ? 'file' : 'url') : v === 'file' ? 'file' : 'url');
   if (body.sab) {
     const b = body.sab;
     s.sab = {
@@ -139,6 +141,7 @@ function applySettings(body) {
       url: b.url !== undefined ? trimUrl(b.url) : s.sab.url,
       apiKey: keepKey(b.apiKey, s.sab.apiKey),
       category: b.category !== undefined ? String(b.category).trim() || 'spokarr' : s.sab.category,
+      nzbSend: nzbSend(b.nzbSend, s.sab.nzbSend),
       pathFrom: str(b.pathFrom, s.sab.pathFrom), pathTo: str(b.pathTo, s.sab.pathTo),
     };
   }
@@ -150,6 +153,7 @@ function applySettings(body) {
       username: str(b.username, s.nzbget.username),
       password: keepKey(b.password, s.nzbget.password),
       category: str(b.category, s.nzbget.category),
+      nzbSend: nzbSend(b.nzbSend, s.nzbget.nzbSend),
       pathFrom: str(b.pathFrom, s.nzbget.pathFrom), pathTo: str(b.pathTo, s.nzbget.pathTo),
     };
   }
