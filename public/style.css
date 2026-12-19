@@ -498,6 +498,9 @@ details.advanced .muted { font-size: 13px; margin: 0 0 12px; }
 .lists-sources .source { border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
 .lists-sources h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
 .lists-sources h3 img { border-radius: 4px; }
+.hc-scopes { display: flex; flex-direction: column; gap: 4px; margin: 0 0 12px; }
+.hc-scopes small { color: var(--dim); font-size: 12.5px; line-height: 1.6; }
+.hc-scopes code { font-size: 12px; white-space: nowrap; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .file-btn { cursor: pointer; }
 .open-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }

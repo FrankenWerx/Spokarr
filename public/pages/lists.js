@@ -25,6 +25,11 @@ export async function pageLists() {
         </div>`).join('')}</div>`
     : `<p class="muted">${esc(t('lists.noFollows'))}</p>`;
   const hc = s.hardcover;
+  // the scopes a Hardcover API key needs: without read:library it sees an empty library ("0 books", no
+  // error), without read:me:content it is refused ("did not accept the token")
+  const hcScopes = `<div class="muted hc-scopes"><small>${esc(t('lists.hardcoverScopes'))} <code>read:me:content</code> <code>read:library</code> <code>read:catalog:data</code></small>
+    <small>${esc(t('lists.hardcoverScopesWhy'))}</small></div>`;
+  const hcTrouble = hc.connected && (hc.error === 'hardcover_token' || (!hc.error && hc.syncedAt && hc.count === 0));
   v.innerHTML = `
     <h1 class="page-title">${esc(t('lists.title'))}</h1>
     <section class="panel lists-card">
@@ -43,9 +48,11 @@ export async function pageLists() {
           ${hc.connected
             ? `<p>${icon.check} ${esc(t('lists.hardcoverOn', { n: hc.count }))}${hc.syncedAt ? ' · ' + esc(since(hc.syncedAt)) : ''}</p>
                ${hc.error ? `<div class="form-error">${esc(t('err.' + hc.error) !== 'err.' + hc.error ? t('err.' + hc.error, hc.errorParams || {}) : hc.error)}</div>` : ''}
+               ${hcTrouble ? hcScopes : ''}
                <div class="btn-row"><button class="btn btn-sm btn-ghost" data-hc-sync>${icon.refresh}${esc(t('lists.syncNow'))}</button>
                <button class="btn btn-sm btn-ghost" data-hc-off>${icon.x}${esc(t('lists.disconnect'))}</button></div>`
             : `<form class="form" data-hc-form><label class="field"><span>${esc(t('lists.hardcoverToken'))}</span><input name="token" type="password" autocomplete="off" required placeholder="eyJ…"><small>${t('lists.hardcoverTokenHint')}</small></label>
+               ${hcScopes}
                <button class="btn btn-sm btn-primary" type="submit">${icon.link}${esc(t('lists.connect'))}</button></form>`}
         </div>
         <div class="source">
