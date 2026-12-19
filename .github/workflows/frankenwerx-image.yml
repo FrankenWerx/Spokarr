@@ -1,0 +1,50 @@
+# Fork only (FrankenWerx/Spokarr): builds the image of the deploy branch for Portainer.
+# Lives in its own file so merging upstream/main never conflicts with upstream's docker.yml.
+# Not meant for a PR to BlugDeg/Spokarr (feature branches do not contain it).
+name: FrankenWerx image
+
+on:
+  push:
+    branches: [frankenwerx-deploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check syntax
+        run: npm run check
+
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/spokarr
+          # ghcr.io/frankenwerx/spokarr:deploy (Portainer), plus :sha-<commit> to roll back to
+          tags: |
+            type=raw,value=deploy
+            type=sha
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
